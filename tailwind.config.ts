@@ -8,7 +8,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        paper: "#F5F4EF",  // warm white
+        paper: "#FFFFFF",  // pure white
         ink: "#111111",    // near black
       },
       fontFamily: {

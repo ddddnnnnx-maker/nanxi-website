@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
@@ -60,8 +60,8 @@ function UIShot() {
 }
 function ProductShot({ round }: { round: boolean }) {
   return (
-    <div className="grid h-full w-full place-items-center bg-gradient-to-b from-[#EEEDE6] to-[#D8D5CB]">
-      <div className={`h-[56%] w-[56%] bg-gradient-to-br from-white via-[#cfcabb] to-[#9a9486] shadow-[0_30px_50px_-15px_rgba(0,0,0,0.32)] ${round ? "rounded-full" : "rounded-[34%]"}`} />
+    <div className="grid h-full w-full place-items-center bg-gradient-to-b from-[#F2F2F2] to-[#DADADA]">
+      <div className={`h-[56%] w-[56%] bg-gradient-to-br from-white via-[#cfcfcf] to-[#9a9a9a] shadow-[0_30px_50px_-15px_rgba(0,0,0,0.32)] ${round ? "rounded-full" : "rounded-[34%]"}`} />
     </div>
   );
 }
@@ -87,6 +87,13 @@ export default function ThirdSection() {
   const [cat, setCat] = useState<CatId>("all");
   const tiles = tilesFor(cat);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // the phone on the homepage desk asks for the UI/App filter
+  useEffect(() => {
+    const on = (e: Event) => setCat((e as CustomEvent<CatId>).detail);
+    window.addEventListener("works:filter", on);
+    return () => window.removeEventListener("works:filter", on);
+  }, []);
 
   const labelFor = (k: Kind) =>
     k === "ui" ? t.work.filters.ui : k === "product" ? t.work.filters.product : t.work.filters.other;

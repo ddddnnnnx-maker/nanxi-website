@@ -1,12 +1,14 @@
 "use client";
 
 import LocalTime from "./LocalTime";
+import { usePathname } from "next/navigation";
 import { useLang } from "@/lib/i18n";
 
 /* Four-corner pinned info frame. mix-blend-difference keeps it legible over both
    the off-white and black sections. Text is bilingual. */
 export default function CornerFrame() {
   const { t } = useLang();
+  const pathname = usePathname();
   return (
     <div className="pointer-events-none fixed inset-0 z-[200] mix-blend-difference text-white">
       {/* top-left: name */}
@@ -17,13 +19,8 @@ export default function CornerFrame() {
         <LocalTime />
       </div>
 
-      {/* bottom-left: tagline */}
-      <div className="label absolute bottom-5 left-5 max-w-[42vw] sm:bottom-7 sm:left-7">
-        {t.tagline}
-      </div>
-
-      {/* bottom-right: scroll hint */}
-      <div className="label absolute bottom-5 right-5 flex items-center gap-1 sm:bottom-7 sm:right-7">
+      {/* bottom-right: scroll hint (not on the single-screen desk) */}
+      <div className={`label absolute ${pathname === "/" ? "hidden" : "flex"} bottom-5 right-5 items-center gap-1 sm:bottom-7 sm:right-7`}>
         <span>{t.scroll}</span>
         <span className="animate-bounce">↓</span>
       </div>

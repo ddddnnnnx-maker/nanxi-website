@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { useLang } from "@/lib/i18n";
 import { works } from "@/lib/works";
 import FluidImage from "@/components/FluidImage";
+import NomiDetail from "@/components/apps/NomiDetail";
 
 /* Project detail. Row 1 = first image (left, 4:3 like the thumbnail) + title &
    description (right). Below: the project's images shown FULL WIDTH at their own
@@ -31,7 +32,7 @@ function Frame({ ratio }: { ratio: string }) {
   return (
     <div
       style={{ aspectRatio: ratio }}
-      className="w-full overflow-hidden border border-black/10 bg-gradient-to-br from-[#ECEAE3] to-[#D7D4CA]"
+      className="w-full overflow-hidden border border-black/10 bg-gradient-to-br from-[#F0F0F0] to-[#D9D9D9]"
     >
       <div className="grid h-full w-full place-items-center">
         <span className="label text-black/20">Image</span>
@@ -51,6 +52,9 @@ export default function ProjectDetail() {
   const title = `${label} ${num}`;
   const work = works[id];
   const dark = work?.theme === "dark";
+  const fromApps = kind === "ui";
+
+  if (id === "ui-1") return <NomiDetail />;
 
   return (
     <main
@@ -60,7 +64,7 @@ export default function ProjectDetail() {
     >
       {/* fixed back button — stays top-left while scrolling; returns to Works */}
       <Link
-        href="/#work"
+        href={fromApps ? "/apps" : "/"}
         className="label fixed left-5 top-16 z-[200] inline-flex items-center gap-2 text-white mix-blend-difference transition-opacity duration-300 hover:opacity-60 sm:left-7 sm:top-20"
       >
         <span>←</span> {t.detail.back}
@@ -69,7 +73,7 @@ export default function ProjectDetail() {
       <div className="mx-auto w-full max-w-6xl">
         {/* row 1 — first image (4:3) left, title + description right */}
         <div className="mt-10 grid grid-cols-1 items-center gap-8 md:grid-cols-2 md:gap-12">
-          {work ? <Pic src={work.cover} dark={dark} sizes="(max-width: 768px) 100vw, 576px" /> : <Frame ratio="4 / 3" />}
+          {work?.cover ? <Pic src={work.cover} dark={dark} sizes="(max-width: 768px) 100vw, 576px" /> : <Frame ratio="4 / 3" />}
           <div>
             <h1 className="text-[clamp(2rem,4.5vw,3.4rem)] font-bold leading-[1.02] tracking-[-0.03em]">
               {work?.title ?? title}

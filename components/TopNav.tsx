@@ -1,6 +1,5 @@
 "use client";
 
-import type Lenis from "lenis";
 import { usePathname, useRouter } from "next/navigation";
 import { useLang } from "@/lib/i18n";
 
@@ -12,21 +11,11 @@ export default function TopNav() {
   const router = useRouter();
   const pathname = usePathname();
   const LINKS = [
-    { id: "home", label: t.nav.home },
-    { id: "about-full", label: t.nav.about }, // About → page 4 (detailed about)
-    { id: "work", label: t.nav.work },
+    { href: "/", label: t.nav.home },
+    { href: "/about", label: t.nav.about },
   ];
-
-  const go = (id: string) => {
-    if (pathname !== "/") {
-      router.push(id === "home" ? "/" : `/#${id}`);
-      return;
-    }
-    const el = document.getElementById(id);
-    if (!el) return;
-    const lenis = (window as unknown as { lenis?: Lenis }).lenis;
-    if (lenis) lenis.scrollTo(el, { offset: 0, duration: 1.4 });
-    else el.scrollIntoView({ behavior: "smooth" });
+  const go = (href: string) => {
+    if (pathname !== href) router.push(href);
   };
 
   return (
@@ -34,8 +23,8 @@ export default function TopNav() {
       <div className="flex justify-center gap-7">
         {LINKS.map((l) => (
           <button
-            key={l.id}
-            onClick={() => go(l.id)}
+            key={l.href}
+            onClick={() => go(l.href)}
             className="label pointer-events-auto text-white transition-opacity duration-300 hover:opacity-60"
           >
             {l.label}

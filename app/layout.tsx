@@ -28,6 +28,12 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={inter.variable}>
+      <head>
+        {/* the NOMI prototype is a Figma embed: open its connections early */}
+        <link rel="preconnect" href="https://embed.figma.com" />
+        <link rel="preconnect" href="https://www.figma.com" />
+        <link rel="preconnect" href="https://static.figma.com" crossOrigin="" />
+      </head>
       <body className="bg-paper font-sans text-ink antialiased">
         <LangProvider>
           <SmoothScroll>

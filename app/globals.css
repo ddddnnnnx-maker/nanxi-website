@@ -12,7 +12,7 @@ html {
 }
 
 body {
-  background: #f5f4ef;
+  background: #ffffff;
   color: #111111;
   font-feature-settings: "ss01", "cv01";
   overflow-x: hidden;
@@ -27,7 +27,7 @@ body {
 
 ::selection {
   background: #111111;
-  color: #f5f4ef;
+  color: #ffffff;
 }
 
 /* Lenis recommended base styles */

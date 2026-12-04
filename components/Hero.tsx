@@ -1,160 +1,99 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
-import { heroImages } from "@/lib/projects";
+import { useLayoutEffect, useState } from "react";
+import { motion } from "framer-motion";
+import { useLang } from "@/lib/i18n";
+import Badge from "./desk/Badge";
+import Sketchbook from "./desk/Sketchbook";
+import Devices from "./desk/Devices";
+import Trophy from "./desk/Trophy";
+import { DESK, StageCtx } from "./desk/shared";
 
-/* Seamless, endless horizontal 3D carousel.
-   - flat row, every panel the same height (no big->small recede)
-   - gentle continuous auto-drift  +  vertical scroll drives horizontal motion
-   - drag the band (fine pointers) with inertia on release
-   - wraps in BOTH directions: cards leaving one side reappear on the other,
-     never reaching a start or an end. */
+/* Homepage = a real desk seen from above (prototype layout).
+   Everything is placed on a fixed-size stage that scales to fit the viewport;
+   a second arrangement is used on tall / portrait screens.
+     top-left    work badge   → pull down → About
+     right       sketch pad   → open, drag pages → industrial design projects
+     bottom-right iPhone       → App projects;  iPad (live static) → UI video
+     bottom-left acrylic award → hackathon project
+   Previous heroes are kept in HeroOrb.tsx and HeroCarousel.tsx. */
 
-const AUTO = -20;       // px / s, continuous leftward drift (exhibition wall)
-const SCROLL_K = 1.7;   // how strongly vertical scroll pushes the band
-const FRICTION = 2.0;   // velocity decay (per second, exponential)
+type Layout = {
+  w: number; h: number;
+  badge: [number, number];
+  book: [number, number]; // bottom-left corner of the pad before its 30° turn
+  hello: { left: number; top: number; align: "left" | "center"; width?: number };
+  trophy: [number, number];
+  pad: [number, number];
+  phone: [number, number];
+};
+
+const WIDE: Layout = {
+  w: 1440, h: 900,
+  badge: [140, 165],
+  book: [781, 292],
+  hello: { left: 500, top: 396, align: "left" },
+  trophy: [160, 452],
+  pad: [912, 668],
+  phone: [806, 725],
+};
+
+const TALL: Layout = {
+  w: 820, h: 1400,
+  badge: [70, 200],
+  book: [380, 320],
+  hello: { left: 0, top: 640, align: "center", width: 820 },
+  trophy: [70, 760],
+  pad: [560, 990],
+  phone: [462, 1050],
+};
 
 export default function Hero() {
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const copiesRef = useRef(2);
-  const [copies, setCopies] = useState(2);
-  copiesRef.current = copies;
+  const { t } = useLang();
+  const [{ L, scale }, setFit] = useState<{ L: Layout; scale: number }>({ L: WIDE, scale: 0 });
 
-  useEffect(() => {
-    const track = trackRef.current;
-    const section = sectionRef.current;
-    if (!track || !section) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-
-    // width of ONE set of cards; wrapping happens by exactly this distance
-    let one = track.scrollWidth / copiesRef.current;
-    const remeasure = () => {
-      const w = track.scrollWidth / copiesRef.current;
-      if (w > 0) {
-        one = w;
-        // render enough copies that the row always covers the viewport after a wrap
-        const need = Math.max(2, Math.ceil(window.innerWidth / w) + 1);
-        if (need !== copiesRef.current) setCopies(need);
-      }
+  useLayoutEffect(() => {
+    const fit = () => {
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const L = vw / vh < 0.85 ? TALL : WIDE;
+      setFit({ L, scale: Math.min(vw / L.w, vh / L.h) });
     };
-    remeasure();
-    const ro = new ResizeObserver(remeasure);
-    ro.observe(track);
-
-    let pos = 0;
-    let vel = 0;            // px / s from scroll + drag release
-    let dragging = false;
-    let lastX = 0;
-    let dragVel = 0;
-    let lastMoveT = performance.now();
-
-    // vertical scroll -> horizontal velocity (page still scrolls normally)
-    let lastScroll = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      vel -= (y - lastScroll) * SCROLL_K;
-      lastScroll = y;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-
-    // drag (mouse only; touch keeps native vertical scroll + auto drift)
-    const onDown = (e: PointerEvent) => {
-      dragging = true;
-      lastX = e.clientX;
-      dragVel = 0;
-      lastMoveT = performance.now();
-      section.classList.add("is-grabbing");
-      try { section.setPointerCapture(e.pointerId); } catch {}
-    };
-    const onMove = (e: PointerEvent) => {
-      if (!dragging) return;
-      const now = performance.now();
-      const dt = Math.max(now - lastMoveT, 1);
-      const dx = e.clientX - lastX;
-      pos += dx;
-      dragVel = (dx / dt) * 1000;
-      lastX = e.clientX;
-      lastMoveT = now;
-    };
-    const onUp = () => {
-      if (!dragging) return;
-      dragging = false;
-      vel = dragVel;                 // release -> inertia
-      section.classList.remove("is-grabbing");
-    };
-    if (fine) {
-      section.addEventListener("pointerdown", onDown);
-      window.addEventListener("pointermove", onMove);
-      window.addEventListener("pointerup", onUp);
-      window.addEventListener("pointercancel", onUp);
-    }
-
-    let raf = 0;
-    let last = performance.now();
-    const loop = (now: number) => {
-      const dt = Math.min(now - last, 50);
-      last = now;
-      if (!dragging) {
-        pos += ((reduce ? 0 : AUTO) + vel) * (dt / 1000);
-        vel *= Math.exp((-dt / 1000) * FRICTION);
-        if (Math.abs(vel) < 0.02) vel = 0;
-      }
-      if (one > 0) {
-        while (pos <= -one) pos += one;   // wrap left -> right
-        while (pos > 0) pos -= one;        // wrap right -> left
-      }
-      track.style.transform = `translate3d(${pos}px,0,0)`;
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-
-    return () => {
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-      window.removeEventListener("scroll", onScroll);
-      if (fine) {
-        section.removeEventListener("pointerdown", onDown);
-        window.removeEventListener("pointermove", onMove);
-        window.removeEventListener("pointerup", onUp);
-        window.removeEventListener("pointercancel", onUp);
-      }
-    };
-  }, [copies]);
-
-  // base set duplicated `copies` times for a gap-free, seamless loop
-  const cards = Array.from({ length: copies }).flatMap(() => heroImages);
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
 
   return (
-    <section
-      id="home"
-      ref={sectionRef}
-      className="relative flex min-h-screen select-none items-center overflow-hidden [touch-action:pan-y]"
-    >
-      {/* eye-level row of side-turned panels (reference angle) — spacing unchanged */}
-      <div ref={trackRef} className="flex w-max will-change-transform">
-        {cards.map((src, i) => (
-          <div
-            key={i}
-            className="relative mr-8 h-[clamp(250px,30vw,420px)] w-[clamp(150px,15vw,230px)] shrink-0 overflow-hidden rounded-sm bg-[#e9e9e4] shadow-[0_40px_70px_-25px_rgba(17,17,17,0.5)] sm:mr-12"
-            style={{ transform: "perspective(900px) rotateY(-34deg)" }}
+    <section id="home" className="relative h-screen min-h-[560px] select-none overflow-hidden" style={{ background: DESK.bg }}>
+      <StageCtx.Provider value={{ scale }}>
+        <div
+          className="absolute left-1/2 top-1/2"
+          style={{
+            width: L.w,
+            height: L.h,
+            transform: `translate(-50%, -50%) scale(${scale || 0.0001})`,
+            opacity: scale ? 1 : 0,
+            transition: "opacity .4s",
+          }}
+        >
+          <Sketchbook key={`book-${L.w}`} left={L.book[0]} top={L.book[1]} />
+          <Devices padX={L.pad[0]} padY={L.pad[1]} phoneX={L.phone[0]} phoneY={L.phone[1]} />
+          <Trophy left={L.trophy[0]} top={L.trophy[1]} />
+
+          <motion.h1
+            className="absolute text-[38px] font-light tracking-[-0.02em] text-[#111]"
+            style={{ left: L.hello.left, top: L.hello.top, width: L.hello.width, textAlign: L.hello.align }}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1.1, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
           >
-            {/* any aspect ratio is cropped to the card shape */}
-            <Image
-              src={src}
-              alt=""
-              fill
-              sizes="(max-width: 640px) 45vw, 230px"
-              draggable={false}
-              className="object-cover"
-              priority={i < heroImages.length}
-            />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/10 to-white/5" />
-          </div>
-        ))}
-      </div>
+            {t.desk.hello}
+          </motion.h1>
+
+          {/* badge last so its lanyard hangs over everything */}
+          <Badge key={`badge-${L.w}`} x={L.badge[0]} y={L.badge[1]} width={300} />
+        </div>
+      </StageCtx.Provider>
     </section>
   );
 }

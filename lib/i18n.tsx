@@ -33,6 +33,20 @@ type Dict = {
     photo: string;
   };
   detail: { back: string; description: string };
+  desk: {
+    hello: string;
+    badgeHint: string;
+    bookHint: string;
+    bookClose: string;
+    dragHint: string;
+    viewProject: string;
+    phoneHint: string;
+    ipadHint: string;
+    trophyHint: string;
+    videoMissing: string;
+    close: string;
+    apps: string;
+  };
 };
 
 /* emphasised word inside the page-3 headline (off-white page → dark ink) */
@@ -89,6 +103,20 @@ export const DICT: Record<Lang, Dict> = {
       studioHeading: "In the studio",
       photo: "Photo",
     },
+    desk: {
+      hello: "Hi, I’m Nancy",
+      badgeHint: "Pull down — about me",
+      bookHint: "Industrial design — click to open",
+      bookClose: "Click the cover to close",
+      dragHint: "Drag the page left for the next project",
+      viewProject: "View project →",
+      phoneHint: "App design",
+      ipadHint: "UI motion — click to play",
+      trophyHint: "Hackathon",
+      videoMissing: "The UI video is coming soon.",
+      close: "Close",
+      apps: "My apps",
+    },
     detail: {
       back: "Back to work",
       description:
@@ -99,7 +127,7 @@ export const DICT: Record<Lang, Dict> = {
     brand: "刀婻西",
     tagline: "把日常里的小麻烦，变成更好的样子。",
     scroll: "向下滚动",
-    nav: { home: "首页", about: "关于", work: "作品" },
+    nav: { home: "Home", about: "About", work: "Work" },
     timeIn: (city: string, time: string) => `${city} · ${time}`,
     second: {
       name: "刀婻西",
@@ -140,6 +168,20 @@ export const DICT: Record<Lang, Dict> = {
       workExpPlaceholder: "待补充。",
       studioHeading: "工作中",
       photo: "照片",
+    },
+    desk: {
+      hello: "Hi, I’m Nancy",
+      badgeHint: "Pull down — about me",
+      bookHint: "工业设计 · 点击翻开",
+      bookClose: "点封皮合上",
+      dragHint: "把纸往左拖，看下一个项目",
+      viewProject: "查看项目 →",
+      phoneHint: "App design",
+      ipadHint: "UI motion — click to play",
+      trophyHint: "Hackathon",
+      videoMissing: "UI 视频即将上线。",
+      close: "关闭",
+      apps: "My apps",
     },
     detail: {
       back: "返回作品",
