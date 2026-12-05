@@ -836,6 +836,11 @@ const Lanyard = ({
       normalMap: grain,
       normalScale: new THREE.Vector2(0.06, 0.06)
     });
+    [frontMaterial, backMaterial].forEach(material => {
+      material.polygonOffset = true;
+      material.polygonOffsetFactor = -2;
+      material.polygonOffsetUnits = -4;
+    });
     frontMaterial.onBeforeCompile = injectFoil;
     backMaterial.onBeforeCompile = injectFoil;
     const edgeMaterial = new THREE.MeshPhysicalMaterial();
@@ -931,6 +936,10 @@ const Lanyard = ({
       const viewWidth = viewHeight * aspect;
       camera.aspect = aspect;
       camera.position.set(0, 0, viewHeight / 2 / Math.tan((FOV * Math.PI) / 360));
+      // keep the depth range tight around the card so the printed faces never
+      // z-fight with the card body when the camera sits far away (tall canvas)
+      camera.near = Math.max(0.1, camera.position.z - 8);
+      camera.far = camera.position.z + 8;
       camera.lookAt(0, 0, 0);
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
