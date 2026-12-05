@@ -1,20 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useLang } from "@/lib/i18n";
 import { works } from "@/lib/works";
-import { APPS, NOMI, figmaEmbed } from "@/lib/apps";
+import { APPS, NOMI } from "@/lib/apps";
 import FluidImage from "@/components/FluidImage";
 import PhoneFrame from "./PhoneFrame";
+import NomiProto, { NOMI_FLOWS, type NomiProtoHandle } from "./NomiProto";
 
 /* NOMI case study: a brand-coloured stage with the live Figma prototype running
    inside a phone (or the project boards), then the key information pulled out
    of the boards — problem, principles, research, outcome, app flow, features. */
 
-const EMBED_W = 323; // calibrated embed width
-const FIGMA_ZOOM = 1.39; // at that width the frame fills 1/1.39 of the embed
 const app = APPS.find((a) => a.id === "ui-1")!;
 const work = works["ui-1"];
 
@@ -27,7 +26,8 @@ export default function NomiDetail() {
   const { lang } = useLang();
   const zh = lang === "zh";
   const [view, setView] = useState<"live" | "boards">("live");
-  const [loaded, setLoaded] = useState(false);
+  const proto = useRef<NomiProtoHandle>(null);
+  const [screenName, setScreenName] = useState("");
   const [phoneW, setPhoneW] = useState(300);
   useEffect(() => {
     const f = () => setPhoneW(Math.max(240, Math.min(330, ((window.innerHeight - 200) * 393) / 852)));
@@ -60,7 +60,7 @@ export default function NomiDetail() {
               {(["live", "boards"] as const).map((v) => (
                 <button
                   key={v}
-                  onClick={() => { if (v !== view && v === "live") setLoaded(false); setView(v); }}
+                  onClick={() => setView(v)}
                   className="rounded-full px-4 py-1.5 transition-colors"
                   style={view === v ? { background: app.ink, color: app.bg } : undefined}
                 >
@@ -69,41 +69,32 @@ export default function NomiDetail() {
               ))}
             </div>
             {view === "live" && (
-              <p className="mt-3 text-[12px] opacity-60">{zh ? "直接在手机里点一点、滑一滑。" : "Tap and swipe right inside the phone."}</p>
+              <>
+                <p className="mt-3 text-[12px] opacity-60">
+                  {zh ? "直接在手机里点一点——点空白处会提示可以点的地方。" : "Tap right inside the phone — tap anywhere empty to see what's tappable."}
+                </p>
+                <div className="mt-4 flex flex-wrap items-center gap-2 text-[12px]">
+                  {NOMI_FLOWS.map((f) => (
+                    <button
+                      key={f.start}
+                      onClick={() => proto.current?.restart(f.start)}
+                      className="rounded-full border px-3 py-1 transition-colors hover:bg-black/5"
+                      style={{ borderColor: `${app.ink}33` }}
+                    >
+                      ↺ {f.name === "Onboarding" ? (zh ? "从头开始" : "Start over") : zh ? "跳到烹饪" : "Jump to cooking"}
+                    </button>
+                  ))}
+                  {screenName && <span className="font-mono text-[11px] opacity-50">{screenName}</span>}
+                </div>
+              </>
             )}
           </div>
 
           <div className="flex justify-center">
             {view === "live" ? (
               <PhoneFrame width={phoneW}>
-                {/* splash shown until the Figma player has actually painted */}
-                <div
-                  className={`absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#F4F2EC] transition-opacity duration-700 ${loaded ? "pointer-events-none opacity-0" : "opacity-100"}`}
-                >
-                  <div className="text-[34px] italic tracking-tight text-[#2b3424]" style={{ fontFamily: "'Segoe Script','Brush Script MT',cursive" }}>Nomi</div>
-                  <div className="mt-1 text-[10px] text-black/45">Less Waste. Less Spent. More Cooked.</div>
-                  <div className="mt-8 h-[2px] w-24 overflow-hidden rounded bg-black/10">
-                    <div className="h-full w-1/3 animate-[nomiLoad_1.2s_ease-in-out_infinite] rounded bg-[#2b3424]" />
-                  </div>
-                  <div className="mt-3 text-[10px] text-black/40">{zh ? "原型加载中…" : "Loading prototype…"}</div>
-                  <style>{`@keyframes nomiLoad{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}`}</style>
-                </div>
-                <iframe
-                  title="NOMI prototype"
-                  src={figmaEmbed(app.prototype!)}
-                  className="absolute left-1/2 top-1/2 border-0"
-                  // Figma pads the frame inside its embed, and the padding depends on the
-                  // embed size. So the iframe is always rendered at one calibrated size and
-                  // zoomed with CSS until the frame itself fills the phone screen.
-                  style={{
-                    width: EMBED_W,
-                    height: (EMBED_W * 852) / 393,
-                    transform: `translate(-50%, -50%) scale(${(phoneW / EMBED_W) * FIGMA_ZOOM})`,
-                  }}
-                  allowFullScreen
-                  onLoad={() => setTimeout(() => setLoaded(true), 1200)} // the player paints a moment after load
-                />
-              </PhoneFrame>
+                <NomiProto ref={proto} width={phoneW} onScreen={setScreenName} />
+</PhoneFrame>
             ) : (
               <div className="flex w-[min(92vw,560px)] snap-x snap-mandatory gap-4 overflow-x-auto pb-3">
                 {boards.map((src) => (

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useLang } from "@/lib/i18n";
-import { APPS, warmFigma, type AppShow } from "@/lib/apps";
+import { APPS, type AppShow } from "@/lib/apps";
 import Runway3D from "./Runway3D";
 
 /* /apps — UI & app projects, in two modes:
@@ -23,15 +23,6 @@ export default function AppsShowcase() {
   const [mode, setMode] = useState<Mode>("runway");
   const [active, setActive] = useState(0);
   const zh = lang === "zh";
-
-  // warm the NOMI prototype in the background (desktop only), so it opens fast
-  useEffect(() => {
-    if (!matchMedia("(pointer: fine)").matches) return;
-    const proto = APPS.find((a) => a.prototype)?.prototype;
-    if (!proto) return;
-    const t = setTimeout(() => warmFigma(proto), 2500);
-    return () => clearTimeout(t);
-  }, []);
 
   useEffect(() => {
     const saved = localStorage.getItem("apps-mode");
