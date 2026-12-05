@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Caveat } from "next/font/google";
 import { animate, motion, useMotionValue, useSpring } from "framer-motion";
 import { useLang } from "@/lib/i18n";
@@ -90,6 +91,8 @@ const BLURB: Record<string, { en: string; zh: string }> = {
 };
 
 /* ---------- one sheet = one industrial project */
+const COVER_SIZES = "260px"; // same value everywhere, so preloaded files are reused
+
 type Proj = { id: string; title: string; types: string; date: string; desc: string; cover: string };
 
 function Sheet({ p, idx, total, viewLabel, dragLabel }: { p: Proj; idx: number; total: number; viewLabel: string; dragLabel: string }) {
@@ -108,12 +111,12 @@ function Sheet({ p, idx, total, viewLabel, dragLabel }: { p: Proj; idx: number; 
         <div className="flex gap-6">
           {/* taped photo */}
           <div className="relative mt-3 shrink-0 rotate-[-2.2deg] bg-white p-[7px] shadow-[2px_4px_10px_rgba(0,0,0,0.18)]" style={{ width: 236 }}>
-            {p.cover ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={p.cover} alt="" draggable={false} className="block aspect-[4/3] w-full object-cover" />
-            ) : (
-              <div className="aspect-[4/3] w-full bg-[#ddd]" />
-            )}
+            <div className="relative aspect-[4/3] w-full bg-[#e4e6e5]">
+              {p.cover && (
+                // keyed by src: a new photo never shows the previous project's picture while it loads
+                <Image key={p.cover} src={p.cover} alt="" fill sizes={COVER_SIZES} draggable={false} className="object-cover" />
+              )}
+            </div>
             <div className="absolute -left-3 -top-2 h-5 w-14 rotate-[-28deg] bg-[#e8ecef]/85 shadow-sm" />
             <div className="absolute -right-3 -top-2 h-5 w-14 rotate-[24deg] bg-[#e8ecef]/85 shadow-sm" />
           </div>
@@ -249,6 +252,19 @@ export default function Sketchbook({ left, top }: { left: number; top: number })
           style={{ background: i === 0 ? DESK.paper : i === 1 ? "#eaecea" : "#e3e5e4", transformOrigin: "0 0", boxShadow: "1px 1px 2px rgba(0,0,0,0.08)" }}
         />
       ))}
+
+      {/* warm every project photo as soon as the pad is hovered or opened */}
+      {(hover || open) && (
+        <div aria-hidden className="pointer-events-none absolute h-0 w-0 overflow-hidden opacity-0">
+          {projects.map((p) =>
+            p.cover ? (
+              <div key={p.id} className="relative h-[195px] w-[260px]">
+                <Image src={p.cover} alt="" fill sizes={COVER_SIZES} loading="eager" />
+              </div>
+            ) : null,
+          )}
+        </div>
+      )}
 
       {/* project sheets (only visible once the cover is open) */}
       <div className="absolute inset-[2px]" style={{ visibility: open ? "visible" : "hidden" }}>
