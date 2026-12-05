@@ -3,7 +3,7 @@
 import { useLayoutEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useLang } from "@/lib/i18n";
-import Badge from "./desk/Badge";
+import Lanyard3D from "./desk/Lanyard3D";
 import Sketchbook from "./desk/Sketchbook";
 import Devices from "./desk/Devices";
 import Trophy from "./desk/Trophy";
@@ -91,7 +91,7 @@ export default function Hero() {
           </motion.h1>
 
           {/* badge last so its lanyard hangs over everything */}
-          <Badge key={`badge-${L.w}`} x={L.badge[0]} y={L.badge[1]} width={300} />
+          <Lanyard3D key={`badge-${L.w}`} x={L.badge[0]} y={L.badge[1]} width={300} />
         </div>
       </StageCtx.Provider>
     </section>
