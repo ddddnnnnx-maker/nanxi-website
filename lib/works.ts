@@ -34,17 +34,17 @@ const img = (kind: string, n: number, files: string[]): string[] =>
   files.map((f) => `/slide3/${kind}/${n}/${f}`);
 
 export const works: Record<string, Work> = {
-  // Hackathon entry — opened from the trophy on the homepage desk.
-  // TODO: replace title / description / cover / images with the real project.
+  // The trophy opens the dedicated, playable case study at /work/hackathon-1.
   "hackathon-1": {
-    title: "Hackathon Project",
-    types: { en: "Hackathon / Competition", zh: "黑客松 / 比赛作品" },
-    date: "2025",
+    title: "看山有碗汤",
+    types: { en: "Zhihu Hackathon / AI mystery game", zh: "知乎黑客松 / AI 情境推理" },
+    date: "09.2026",
+    collab: true,
     description: {
-      en: "Placeholder — the story of the hackathon project goes here: the brief, the team, what we built in the time limit, and the result.",
-      zh: "占位文字——这里写黑客松作品的故事：赛题、团队、在限定时间内做了什么，以及最终成绩。",
+      en: "Ask Liu Kanshan up to six yes-or-no questions, then piece together your own explanation.",
+      zh: "向刘看山提出最多六个是非问题，用线索拼出自己的解释。",
     },
-    cover: "",
+    cover: "/kanshan/parcel.png",
     images: [],
   },
 

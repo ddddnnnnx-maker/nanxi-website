@@ -110,7 +110,7 @@ export const DICT: Record<Lang, Dict> = {
       viewProject: "View project →",
       phoneHint: "App design",
       ipadHint: "Project videos — click to watch",
-      trophyHint: "Hackathon",
+      trophyHint: "Zhihu Hackathon · Play",
       apps: "My apps",
     },
     detail: {
@@ -174,7 +174,7 @@ export const DICT: Record<Lang, Dict> = {
       viewProject: "查看项目 →",
       phoneHint: "App design",
       ipadHint: "项目视频 · 点击观看",
-      trophyHint: "Hackathon",
+      trophyHint: "知乎黑客松 · 试玩《看山有碗汤》",
       apps: "My apps",
     },
     detail: {

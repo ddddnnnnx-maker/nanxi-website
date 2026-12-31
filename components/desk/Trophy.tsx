@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { motion, useSpring, useTransform } from "framer-motion";
 import { useLang } from "@/lib/i18n";
 import { HoverTag } from "./shared";
@@ -12,18 +12,17 @@ import { HoverTag } from "./shared";
 
 const W = 112, H = 384, D = 112; // square footprint (W = D), tall
 
-// TODO: put the real hackathon details here
 const PRINT = {
   label: "HACKATHON",
   rows: [
-    ["Event", "Hackathon"],
-    ["Year", "2025"],
-    ["Team", "4 people"],
-    ["Role", "Design lead"],
+    ["Event", "Zhihu"],
+    ["Year", "2026"],
+    ["Team", "5 people"],
+    ["Project", "看山有碗汤"],
     ["Duration", "48 h"],
   ],
-  result: ["Award", "Winner"],
-  foot: ["A MOMENT IN TIME, BUILT", "IN FORTY-EIGHT HOURS"],
+  result: ["Award", "2nd Prize"],
+  foot: ["BEST GAME", "CREATIVITY AWARD"],
 };
 
 const face = "absolute";
@@ -36,7 +35,6 @@ const CORE =
 
 export default function Trophy({ left, top }: { left: number; top: number }) {
   const { t } = useLang();
-  const router = useRouter();
   const [hover, setHover] = useState(false);
   const px = useSpring(0, { stiffness: 120, damping: 16 });
   const py = useSpring(0, { stiffness: 120, damping: 16 });
@@ -63,21 +61,19 @@ export default function Trophy({ left, top }: { left: number; top: number }) {
         className="pointer-events-none absolute bg-[#141a3a]"
         style={{ left: 40, top: 40, width: W, height: H, x: shadowX, y: shadowY, filter: shadowBlur, opacity: shadowOp }}
       />
-      <div
-        className="absolute inset-0 cursor-pointer"
+      <Link
+        href="/work/hackathon-1"
+        className="absolute inset-0 cursor-pointer focus-visible:outline focus-visible:outline-4 focus-visible:outline-blue-700"
         style={{ perspective: 1400, perspectiveOrigin: "50% 50%" }}
         onPointerEnter={() => { setHover(true); liftS.set(1); }}
         onPointerLeave={() => { setHover(false); liftS.set(0); px.set(0); py.set(0); }}
         onPointerMove={onMove}
-        onClick={() => router.push("/work/hackathon-1")}
-        role="button"
         aria-label={t.desk.trophyHint}
       >
         <motion.div
           className="absolute"
           style={{ left: 40, top: 40, width: W, height: H, transformStyle: "preserve-3d", rotateX: rotX, rotateY: rotY, z: lift }}
         >
-          {/* back */}
           {/* back */}
           <div className={face} style={{ inset: 0, transform: `rotateY(180deg) translateZ(${D / 2}px)`, background: "rgba(40,60,190,0.55)" }} />
           {/* the coloured core, cast through the whole block */}
@@ -128,7 +124,7 @@ export default function Trophy({ left, top }: { left: number; top: number }) {
             }}
           />
         </motion.div>
-      </div>
+      </Link>
       <div className="pointer-events-none absolute left-1/2 top-full -mt-2" style={{ transform: "translateX(-50%) rotate(7deg)" }}>
         <HoverTag show={hover}>{t.desk.trophyHint} →</HoverTag>
       </div>

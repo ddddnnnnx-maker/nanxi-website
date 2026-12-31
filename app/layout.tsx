@@ -3,11 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { LangProvider } from "@/lib/i18n";
 import SmoothScroll from "@/components/SmoothScroll";
-import ScrollBackground from "@/components/ScrollBackground";
-import CustomCursor from "@/components/CustomCursor";
-import CornerFrame from "@/components/CornerFrame";
-import TopNav from "@/components/TopNav";
-import LangToggle from "@/components/LangToggle";
+import SiteChrome from "@/components/SiteChrome";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -37,11 +33,7 @@ export default function RootLayout({
       <body className="bg-paper font-sans text-ink antialiased">
         <LangProvider>
           <SmoothScroll>
-            <ScrollBackground />
-            <CustomCursor />
-            <CornerFrame />
-            <TopNav />
-            <LangToggle />
+            <SiteChrome />
             {children}
           </SmoothScroll>
         </LangProvider>
