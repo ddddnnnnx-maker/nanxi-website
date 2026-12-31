@@ -1,17 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLang } from "@/lib/i18n";
 import { HoverTag, softShadow } from "./shared";
 
 /* iPad (live TV-static screen) with an iPhone lying on it.
-   - iPad: hover → lifts a little; click → plays the UI motion video (modal).
+   - iPad: hover → lifts a little; click → the project video page (/videos).
    - iPhone: hover → screen wakes up; click → jumps to the App projects. */
-
-export const UI_VIDEO = "/videos/ui-reel.mp4"; // drop the UI video here
 
 const PAD_W = 440, PAD_H = 300;
 const PHONE_W = 120, PHONE_H = 244;
@@ -53,50 +51,10 @@ function Static() {
   return <canvas ref={ref} className="absolute inset-0 h-full w-full" style={{ imageRendering: "pixelated" }} />;
 }
 
-function VideoModal({ onClose }: { onClose: () => void }) {
-  const { t } = useLang();
-  const [missing, setMissing] = useState(false);
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
-  }, [onClose]);
-  return createPortal(
-    <motion.div
-      className="fixed inset-0 z-[500] grid place-items-center bg-black/80 p-6 backdrop-blur-sm"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      onClick={onClose}
-      data-lenis-prevent
-    >
-      <motion.div
-        className="relative w-full max-w-5xl overflow-hidden rounded-2xl bg-black shadow-2xl"
-        initial={{ scale: 0.94, y: 20 }}
-        animate={{ scale: 1, y: 0 }}
-        exit={{ scale: 0.96, y: 10 }}
-        transition={{ type: "spring", stiffness: 200, damping: 24 }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {missing ? (
-          <div className="grid aspect-video place-items-center text-white/70">{t.desk.videoMissing}</div>
-        ) : (
-          <video src={UI_VIDEO} controls autoPlay playsInline className="block aspect-video w-full" onError={() => setMissing(true)} />
-        )}
-        <button onClick={onClose} className="label absolute right-4 top-4 rounded-full bg-white/15 px-3 py-1.5 text-white hover:bg-white/25">
-          {t.desk.close} ✕
-        </button>
-      </motion.div>
-    </motion.div>,
-    document.body
-  );
-}
-
 export default function Devices({ padX, padY, phoneX, phoneY }: { padX: number; padY: number; phoneX: number; phoneY: number }) {
   const { t } = useLang();
   const [padHover, setPadHover] = useState(false);
   const [phoneHover, setPhoneHover] = useState(false);
-  const [video, setVideo] = useState(false);
 
   const router = useRouter();
   const openApps = () => router.push("/apps");
@@ -111,9 +69,6 @@ export default function Devices({ padX, padY, phoneX, phoneY }: { padX: number; 
         transition={{ type: "spring", stiffness: 220, damping: 20 }}
         onPointerEnter={() => setPadHover(true)}
         onPointerLeave={() => setPadHover(false)}
-        onClick={() => setVideo(true)}
-        role="button"
-        aria-label={t.desk.ipadHint}
       >
         {/* aluminium edge */}
         <div
@@ -131,6 +86,13 @@ export default function Devices({ padX, padY, phoneX, phoneY }: { padX: number; 
           {/* glass reflection */}
           <div className="pointer-events-none absolute inset-0 rounded-[28px] bg-[linear-gradient(125deg,rgba(255,255,255,0.16)_0%,rgba(255,255,255,0.04)_30%,rgba(255,255,255,0)_45%)]" />
         </div>
+        <Link
+          href="/videos"
+          aria-label={t.desk.ipadHint}
+          className="absolute inset-0 rounded-[30px] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4"
+          onFocus={() => setPadHover(true)}
+          onBlur={() => setPadHover(false)}
+        />
         <div className="absolute left-1/2 top-full mt-5" style={{ transform: "translateX(-50%) rotate(-13deg)" }}>
           <HoverTag show={padHover && !phoneHover}>{t.desk.ipadHint}</HoverTag>
         </div>
@@ -189,8 +151,6 @@ export default function Devices({ padX, padY, phoneX, phoneY }: { padX: number; 
           <HoverTag show={phoneHover}>{t.desk.phoneHint}</HoverTag>
         </div>
       </motion.div>
-
-      <AnimatePresence>{video && <VideoModal onClose={() => setVideo(false)} />}</AnimatePresence>
     </>
   );
 }

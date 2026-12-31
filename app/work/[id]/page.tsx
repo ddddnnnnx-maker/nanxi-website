@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useLang } from "@/lib/i18n";
-import { works } from "@/lib/works";
+import { works, youTubeId } from "@/lib/works";
 import FluidImage from "@/components/FluidImage";
 import NomiDetail from "@/components/apps/NomiDetail";
 
@@ -21,11 +21,6 @@ function Pic({ src, dark, sizes = "(max-width: 1152px) 100vw, 1152px" }: { src: 
       <FluidImage src={src} sizes={sizes} className="block" />
     </div>
   );
-}
-
-function youTubeId(url: string): string {
-  const m = url.match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/);
-  return m ? m[1] : "";
 }
 
 function Frame({ ratio }: { ratio: string }) {
@@ -51,10 +46,12 @@ export default function ProjectDetail() {
     kind === "product" ? t.work.filters.product : kind === "other" ? t.work.filters.other : t.work.filters.ui;
   const title = `${label} ${num}`;
   const work = works[id];
+  const videoId = youTubeId(work?.video);
+  const fromVideos = useSearchParams().get("from") === "videos" && !!videoId;
   const dark = work?.theme === "dark";
   const fromApps = kind === "ui";
 
-  if (id === "ui-1") return <NomiDetail />;
+  if (id === "ui-1") return <NomiDetail fromVideos={fromVideos} />;
 
   return (
     <main
@@ -62,12 +59,12 @@ export default function ProjectDetail() {
         dark ? "bg-black text-white" : "text-ink"
       }`}
     >
-      {/* fixed back button — stays top-left while scrolling; returns to Works */}
+      {/* Return to the selected video when opened from the desk's iPad. */}
       <Link
-        href={fromApps ? "/apps" : "/"}
+        href={fromVideos ? `/videos?v=${id}` : fromApps ? "/apps" : "/"}
         className="label fixed left-5 top-16 z-[200] inline-flex items-center gap-2 text-white mix-blend-difference transition-opacity duration-300 hover:opacity-60 sm:left-7 sm:top-20"
       >
-        <span>←</span> {t.detail.back}
+        <span>←</span> {fromVideos ? (lang === "zh" ? "返回视频" : "Back to videos") : t.detail.back}
       </Link>
 
       <div className="mx-auto w-full max-w-6xl">
@@ -142,12 +139,12 @@ export default function ProjectDetail() {
         )}
 
         {/* embedded video — 16:9, at the very end */}
-        {work?.video && youTubeId(work.video) && (
+        {videoId && (
           <div className={`mt-8 overflow-hidden border sm:mt-10 ${dark ? "border-white/10" : "border-black/10"}`}>
             <div className="relative w-full" style={{ aspectRatio: "16 / 9" }}>
               <iframe
                 className="absolute inset-0 h-full w-full"
-                src={`https://www.youtube.com/embed/${youTubeId(work.video)}`}
+                src={`https://www.youtube.com/embed/${videoId}`}
                 title="Project video"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen

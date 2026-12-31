@@ -15,12 +15,12 @@ export default function CornerFrame() {
       <div className="label absolute left-5 top-5 sm:left-7 sm:top-7">{t.brand}</div>
 
       {/* top-right: live local time */}
-      <div className="label absolute right-5 top-5 text-right sm:right-7 sm:top-7">
+      <div className={`label absolute right-5 top-5 text-right sm:right-7 sm:top-7 ${pathname === "/videos" ? "max-w-[26vw] sm:max-w-none" : ""}`}>
         <LocalTime />
       </div>
 
-      {/* bottom-right: scroll hint (not on the single-screen desk) */}
-      <div className={`label absolute ${pathname === "/" ? "hidden" : "flex"} bottom-5 right-5 items-center gap-1 sm:bottom-7 sm:right-7`}>
+      {/* The video gallery has its own navigation. */}
+      <div className={`label absolute ${pathname === "/" || pathname === "/videos" ? "hidden" : "flex"} bottom-5 right-5 items-center gap-1 sm:bottom-7 sm:right-7`}>
         <span>{t.scroll}</span>
         <span className="animate-bounce">↓</span>
       </div>

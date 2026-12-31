@@ -21,10 +21,14 @@ export type Work = {
   heroshots?: string[];
   /** how many hero/finished shots per row (default 1 = full width) */
   heroCols?: number;
-  /** YouTube URL — embedded (16:9) at the end of the detail page */
+  /** YouTube URL — shown at the end of the detail page and in the iPad gallery */
   video?: string;
   theme?: "light" | "dark";
 };
+
+export function youTubeId(url?: string) {
+  return url?.match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([\w-]{11})/)?.[1];
+}
 
 const img = (kind: string, n: number, files: string[]): string[] =>
   files.map((f) => `/slide3/${kind}/${n}/${f}`);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 
 /* Custom cursor — a small square that follows the mouse. mix-blend-difference is
@@ -8,6 +9,8 @@ import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
    background colour. */
 
 export default function CustomCursor() {
+  // Mouse events stop at the YouTube frame. Use the native cursor throughout the gallery.
+  const gallery = usePathname() === "/videos";
   const [enabled, setEnabled] = useState(false);
 
   const x = useMotionValue(-100);
@@ -18,7 +21,7 @@ export default function CustomCursor() {
   const sqy = useTransform(sy, (v) => v - 8);
 
   useEffect(() => {
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (gallery || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     setEnabled(true);
     const move = (e: MouseEvent) => {
       x.set(e.clientX);
@@ -26,9 +29,9 @@ export default function CustomCursor() {
     };
     window.addEventListener("mousemove", move);
     return () => window.removeEventListener("mousemove", move);
-  }, [x, y]);
+  }, [gallery, x, y]);
 
-  if (!enabled) return null;
+  if (!enabled || gallery) return null;
 
   return (
     <motion.div

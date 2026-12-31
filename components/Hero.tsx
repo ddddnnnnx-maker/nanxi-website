@@ -14,7 +14,7 @@ import { DESK, StageCtx } from "./desk/shared";
    a second arrangement is used on tall / portrait screens.
      top-left    work badge   → pull down → About
      right       sketch pad   → open, drag pages → industrial design projects
-     bottom-right iPhone       → App projects;  iPad (live static) → UI video
+     bottom-right iPhone       → App projects;  iPad (live static) → project videos
      bottom-left acrylic award → hackathon project
    Previous heroes are kept in HeroOrb.tsx and HeroCarousel.tsx. */
 

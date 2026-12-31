@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useLang } from "@/lib/i18n";
-import { works } from "@/lib/works";
+import { works, youTubeId } from "@/lib/works";
 import { APPS, NOMI } from "@/lib/apps";
 import FluidImage from "@/components/FluidImage";
 import PhoneFrame from "./PhoneFrame";
@@ -17,12 +17,9 @@ import NomiProto, { NOMI_FLOWS, type NomiProtoHandle } from "./NomiProto";
 const app = APPS.find((a) => a.id === "ui-1")!;
 const work = works["ui-1"];
 
-function youTubeId(url: string) {
-  const m = url.match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/);
-  return m ? m[1] : "";
-}
+const videoId = youTubeId(work.video);
 
-export default function NomiDetail() {
+export default function NomiDetail({ fromVideos = false }: { fromVideos?: boolean }) {
   const { lang } = useLang();
   const zh = lang === "zh";
   const [view, setView] = useState<"live" | "boards">("live");
@@ -40,10 +37,10 @@ export default function NomiDetail() {
   return (
     <main className="relative min-h-screen bg-[#F3F4EE] text-[#1E2A17]">
       <Link
-        href="/apps"
+        href={fromVideos ? "/videos?v=ui-1" : "/apps"}
         className="label fixed left-5 top-16 z-[200] inline-flex items-center gap-2 text-white mix-blend-difference transition-opacity hover:opacity-60 sm:left-7 sm:top-20"
       >
-        <span>←</span> {zh ? "全部应用" : "All apps"}
+        <span>←</span> {fromVideos ? (zh ? "返回视频" : "Back to videos") : (zh ? "全部应用" : "All apps")}
       </Link>
 
       {/* ---------------- stage */}
@@ -174,11 +171,11 @@ export default function NomiDetail() {
               <FluidImage src={src} sizes="(max-width: 1152px) 100vw, 1152px" className="block" />
             </div>
           ))}
-          {work.video && youTubeId(work.video) && (
+          {videoId && (
             <div className="relative overflow-hidden rounded-[20px] border border-black/10" style={{ aspectRatio: "16 / 9" }}>
               <iframe
                 className="absolute inset-0 h-full w-full"
-                src={`https://www.youtube.com/embed/${youTubeId(work.video)}`}
+                src={`https://www.youtube.com/embed/${videoId}`}
                 title="NOMI video"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen

@@ -43,8 +43,6 @@ type Dict = {
     phoneHint: string;
     ipadHint: string;
     trophyHint: string;
-    videoMissing: string;
-    close: string;
     apps: string;
   };
 };
@@ -111,10 +109,8 @@ export const DICT: Record<Lang, Dict> = {
       dragHint: "Drag the page left for the next project",
       viewProject: "View project →",
       phoneHint: "App design",
-      ipadHint: "UI motion — click to play",
+      ipadHint: "Project videos — click to watch",
       trophyHint: "Hackathon",
-      videoMissing: "The UI video is coming soon.",
-      close: "Close",
       apps: "My apps",
     },
     detail: {
@@ -177,10 +173,8 @@ export const DICT: Record<Lang, Dict> = {
       dragHint: "把纸往左拖，看下一个项目",
       viewProject: "查看项目 →",
       phoneHint: "App design",
-      ipadHint: "UI motion — click to play",
+      ipadHint: "项目视频 · 点击观看",
       trophyHint: "Hackathon",
-      videoMissing: "UI 视频即将上线。",
-      close: "关闭",
       apps: "My apps",
     },
     detail: {
