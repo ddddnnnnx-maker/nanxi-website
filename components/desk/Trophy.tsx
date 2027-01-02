@@ -62,7 +62,7 @@ export default function Trophy({ left, top }: { left: number; top: number }) {
         style={{ left: 40, top: 40, width: W, height: H, x: shadowX, y: shadowY, filter: shadowBlur, opacity: shadowOp }}
       />
       <Link
-        href="/work/hackathon-1"
+        href="/hackathons"
         className="absolute inset-0 cursor-pointer focus-visible:outline focus-visible:outline-4 focus-visible:outline-blue-700"
         style={{ perspective: 1400, perspectiveOrigin: "50% 50%" }}
         onPointerEnter={() => { setHover(true); liftS.set(1); }}

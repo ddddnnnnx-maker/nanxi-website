@@ -8,8 +8,8 @@ import TopNav from "./TopNav";
 import LangToggle from "./LangToggle";
 
 export default function SiteChrome() {
-  // The embedded game needs the native pointer and its own compact controls.
-  if (usePathname() === "/work/hackathon-1") return null;
+  // The hackathon gallery and game need the native pointer and their own compact controls.
+  if (["/hackathons", "/work/hackathon-1"].includes(usePathname())) return null;
   return (
     <>
       <ScrollBackground />

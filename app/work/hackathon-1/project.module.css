@@ -125,22 +125,22 @@
   filter: drop-shadow(0 1.9cqw 1.7cqw #0c1d3a33);
 }
 @container (max-width: 730px) {
-  .glassCopy { padding: 5cqw; }
-  .modePick { grid-template-columns: 28px 1fr 16px; padding: 9px; border-radius: 13px; }
-  .modeIcon { width: 26px; height: 26px; border-radius: 9px; }
-  .hostHeroImage { bottom: 0; }
+  .project .glassCopy { padding: 5cqw; }
+  .project .modePick { grid-template-columns: 28px 1fr 16px; padding: 9px; border-radius: 13px; }
+  .project .modeIcon { width: 26px; height: 26px; border-radius: 9px; }
+  .project .hostHeroImage { bottom: 0; }
 }
 @media (max-width: 620px) and (orientation: portrait) {
-  .glassHero { grid-template-columns: 1fr; }
-  .glassVisual { grid-row: 1; height: min(55vw, 29svh); }
-  .glassVisual::before { inset: 6% 19% -15%; }
-  .hostHeroImage { left: 21%; width: 58%; bottom: auto; top: 6%; }
-  .hostLabel { padding: 6px 10px; }
-  .glassCopy { padding: 5cqw 6cqw 6cqw; }
-  .eyebrow { padding: 5px 10px; }
-  .heroTitle { font-size: 13cqw; margin: 12px 0; }
-  .modePicks { gap: 8px; }
-  .modePick { gap: 9px; min-height: 60px; }
+  .project .glassHero { grid-template-columns: 1fr; }
+  .project .glassVisual { grid-row: 1; height: min(55vw, 29svh); }
+  .project .glassVisual::before { inset: 6% 19% -15%; }
+  .project .hostHeroImage { left: 21%; width: 58%; bottom: auto; top: 6%; }
+  .project .hostLabel { padding: 6px 10px; }
+  .project .glassCopy { padding: 5cqw 6cqw 6cqw; }
+  .project .eyebrow { padding: 5px 10px; }
+  .project .heroTitle { font-size: 13cqw; margin: 12px 0; }
+  .project .modePicks { gap: 8px; }
+  .project .modePick { gap: 9px; min-height: 60px; }
 }
 
 .tools, .rule, .foot, .sources, .codes {
@@ -320,3 +320,12 @@
   .project { scroll-behavior: smooth; }
   .down:hover::before { transform: translateY(4px); }
 }
+
+/* The gallery keeps the original landscape composition at thumbnail sizes. */
+a > .glassHero { width: 100%; height: 100%; border-radius: inherit; }
+a > .glassHero .glassCopy { padding: 0 3cqw 0 8cqw; line-height: 1; }
+a > .glassHero .heroSubtitle { font-size: 1.66cqw; }
+a > .glassHero .modePick strong { font-size: 1.42cqw; }
+a > .glassHero .modePick small, a > .glassHero .modeIcon,
+a > .glassHero .eyebrow, a > .glassHero .hostLabel { font-size: 1cqw; }
+a > .glassHero .modePick i { font-size: 1.7cqw; }
