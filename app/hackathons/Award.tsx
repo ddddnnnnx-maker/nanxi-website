@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import s from "./gallery.module.css";
 
 // Coordinates follow the four photographs, clockwise around the square column.
@@ -52,17 +53,51 @@ function Inscription({ clear }: { clear: boolean }) {
   );
 }
 
-export default function Award({ clear }: { clear: boolean }) {
+export default function Award({ clear, active, zh }: { clear: boolean; active: boolean; zh: boolean }) {
+  const angle = useRef(0);
+  const drag = useRef<{ id: number; x: number; start: number; width: number } | null>(null);
+  const label = zh ? "左右拖动奖杯旋转，点击换面" : "Drag to rotate trophy or click to turn";
+  function turn(el: HTMLDivElement, degrees: number) {
+    angle.current = degrees;
+    el.style.setProperty("--turn", degrees + "deg");
+  }
   return (
-    <div aria-hidden className={s.column} data-clear={clear}>
-      {rims.map((_, side) => (
-        <div key={side} className={s.face} style={{ transform: `rotateY(${90 * side}deg) translateZ(calc(var(--w) / 2))` }}>
-          {!clear && <Sleeve side={side} />}
-        </div>
-      ))}
-      <Inscription clear={clear} />
-      <div className={s.top} />
-      <div className={s.base} />
+    <div className={s.scene} role="button" tabIndex={active ? 0 : -1} aria-label={label} title={label}
+      onTouchStart={e => e.stopPropagation()} onTouchEnd={e => e.stopPropagation()}
+      onPointerDown={e => {
+        if (!e.isPrimary || e.button !== 0) return;
+        const el = e.currentTarget;
+        el.setPointerCapture(e.pointerId);
+        drag.current = { id: e.pointerId, x: e.clientX, start: angle.current, width: el.offsetWidth };
+      }}
+      onPointerMove={e => {
+        const d = drag.current;
+        if (!d || d.id !== e.pointerId) return;
+        turn(e.currentTarget, d.start + (e.clientX - d.x) * 90 / d.width);
+      }}
+      onPointerUp={e => {
+        const d = drag.current;
+        if (!d || d.id !== e.pointerId) return;
+        if (Math.abs(e.clientX - d.x) < 4) turn(e.currentTarget, d.start - 90);
+        drag.current = null;
+      }}
+      onLostPointerCapture={() => { drag.current = null; }}
+      onClick={e => { if (e.detail === 0) turn(e.currentTarget, angle.current - 90); }}
+      onKeyDown={e => {
+        if (!["ArrowLeft", "ArrowRight", "Enter", " "].includes(e.key)) return;
+        e.preventDefault();
+        turn(e.currentTarget, angle.current + (e.key === "ArrowRight" ? 90 : -90));
+      }}>
+      <div aria-hidden className={s.column} data-clear={clear}>
+        {rims.map((_, side) => (
+          <div key={side} className={s.face} style={{ transform: `rotateY(${90 * side}deg) translateZ(calc(var(--w) / 2))` }}>
+            {!clear && <Sleeve side={side} />}
+          </div>
+        ))}
+        <Inscription clear={clear} />
+        <div className={s.top} />
+        <div className={s.base} />
+      </div>
     </div>
   );
 }

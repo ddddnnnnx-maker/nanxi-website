@@ -13,15 +13,9 @@ export default function Hackathons() {
   const zh = lang === "zh";
   const names = zh ? ["知乎黑客松", "无界黑客松"] : ["Zhihu Hackathon", "Wujie Hackathon"];
   const [index, select] = useState(0);
-  const [paused, pause] = useState<boolean | null>(null);
-  const [reduce, setReduce] = useState(false);
   const touch = useRef<number | null>(null);
   const wheel = useRef(0);
-  const stopped = paused ?? reduce;
   useEffect(() => {
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduce(motion.matches);
-    update();
     const key = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (["ArrowDown", "PageDown", "End"].includes(e.key)) select(1);
@@ -29,10 +23,8 @@ export default function Hackathons() {
       else return;
       e.preventDefault();
     };
-    motion.addEventListener("change", update);
     window.addEventListener("keydown", key);
     return () => {
-      motion.removeEventListener("change", update);
       window.removeEventListener("keydown", key);
     };
   }, []);
@@ -59,10 +51,10 @@ export default function Hackathons() {
         <h1>{zh ? "比赛目录" : "Hackathons"}</h1>
         <button onClick={toggle}>{zh ? "EN" : "中文"}</button>
       </header>
-      <div className={s.stage} data-index={index} data-paused={stopped}>
+      <div className={s.stage} data-index={index}>
         {names.map((name, i) => (
           <section key={i} aria-hidden={i !== index} className={s.slide} aria-label={name}>
-            <div className={s.scene}><Award clear={!!i} /></div>
+            <Award clear={!!i} active={i === index} zh={zh} />
             <div className={s.caption}>
               <h2>{name}</h2>
               <p>{i ? (zh ? "第一名" : "1st place") :
@@ -78,7 +70,7 @@ export default function Hackathons() {
               <div className={s.preview}>
                 <Image src="/hackathons/wujie.webp" width={2600} height={1608} unoptimized
                   alt={zh ? "无界黑客松作品封面" : "Wujie project cover"} />
-                <span>{zh ? "仅封面预览" : "Cover preview only"}</span>
+
               </div>
             )}
           </section>
@@ -89,12 +81,6 @@ export default function Hackathons() {
         </nav>
       </div>
       <footer>
-        <button onClick={() => pause(!stopped)}>
-          <svg width="13" height="13" viewBox="0 0 12 12" fill="currentColor" aria-hidden>
-            <path d={stopped ? "M2 1L11 6L2 11Z" : "M2 1H5V11H2ZM7 1H10V11H7Z"} />
-          </svg>
-          {zh ? (stopped ? "继续旋转" : "暂停旋转") : (stopped ? "Spin" : "Pause spin")}
-        </button>
         <output aria-live="polite"><b>0{index + 1}</b> / 02<span className="sr-only">{names[index]}</span></output>
         <button onClick={() => select(1 - index)}>{zh ? (index ? "上一场" : "下一场") : (index ? "Previous" : "Next")} <span aria-hidden>{index ? "↑" : "↓"}</span></button>
       </footer>

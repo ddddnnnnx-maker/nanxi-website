@@ -25,10 +25,10 @@
 .gallery header span, .gallery footer button span { font-size: 1.5em; }
 .gallery header a:hover, .gallery button:hover { color: var(--ink); }
 .gallery h1 { font-weight: 750; letter-spacing: -.025em; font-size: 1.22em; }
-.gallery output { color: #697083; word-spacing: .45em; font-variant-numeric: tabular-nums; }
+.gallery output { grid-column: 2; color: #697083; word-spacing: .45em; font-variant-numeric: tabular-nums; }
 .gallery output b { color: var(--ink); }
 .stage {
-  --size: min(91vw, 146dvh, 1650px);
+  --size: min(94vw, 150dvh, 1750px);
   width: var(--size);
   aspect-ratio: 2;
   place-self: center;
@@ -42,8 +42,8 @@
 .slide[aria-hidden=true] { opacity: 0; transform: translateY(60%); pointer-events: none; }
 .slide:first-child[aria-hidden=true] { transform: translateY(-60%); }
 .preview {
-  display: block; position: absolute; right: 4%; top: 50%; transform: translateY(-50%);
-  width: 73%; aspect-ratio: 1.8; border-radius: 2.6cqw;
+  display: block; position: absolute; right: 4%; top: 45%; transform: translateY(-50%);
+  width: 79%; aspect-ratio: 1.8; border-radius: 2.6cqw;
   background: #fff;
   box-shadow: 0 1.6cqw 4cqw -1.5cqw #2d407438, 0 0 0 1px #2330450c;
 }
@@ -55,9 +55,9 @@
 }
 a.preview > span { color: var(--ink); transition: transform .2s; }
 a.preview:hover > span { transform: translateX(.4em); text-decoration: underline; }
-.caption { position: absolute; left: 0; width: 23%; text-align: center; top: 79%; }
-.caption h2 { font-size: clamp(17px, 2.2cqw, 39px); font-weight: 800; letter-spacing: -.045em; }
-.caption p { font-size: clamp(12px, 1.17cqw, 20px); color: var(--ink); font-weight: 600; margin-top: .5em; }
+.caption { position: absolute; left: 2%; width: 26%; text-align: center; top: 90%; }
+.caption h2 { font-size: clamp(16px, 1.95cqw, 39px); font-weight: 800; letter-spacing: -.045em; }
+.caption p { font-size: clamp(12px, 1.17cqw, 20px); color: var(--ink); font-weight: 600; margin-top: .12em; }
 .stage nav { position: absolute; left: 99%; top: 50%; transform: translate(-50%, -50%); }
 .stage nav button { width: 44px; height: 44px; display: grid; place-items: center; }
 .stage nav button::after {
@@ -69,13 +69,15 @@ a.preview:hover > span { transform: translateX(.4em); text-decoration: underline
 
 /* Each wall is its own transmitting surface. Keep the spinning parent unflattened. */
 .scene {
-  --w: 8.25cqw;
-  position: absolute; z-index: 2; left: 20.7%; top: 38%;
+  --w: 9.3cqw;
+  position: absolute; z-index: 2; left: 14.2%; top: 45%;
   width: var(--w); height: calc(var(--w) * 4.16);
   transform: translate(-50%, -50%) rotate(-7deg);
   perspective: calc(var(--w) * 15);
-  pointer-events: none;
+  cursor: grab; touch-action: none; user-select: none; -webkit-touch-callout: none;
 }
+.stage[data-index="1"] nav button[aria-current]::after { background: #e46327; }
+.scene:active { cursor: grabbing; }
 .scene::before {
   content: ""; position: absolute; inset: 99% -45% -11%;
   background: radial-gradient(ellipse, #13245040, transparent 69%);
@@ -86,8 +88,8 @@ a.preview:hover > span { transform: translateX(.4em); text-decoration: underline
   animation: spin 23s linear infinite;
 }
 @keyframes spin {
-  from { transform: rotateX(-12deg) rotateY(-25deg); }
-  to { transform: rotateX(-12deg) rotateY(-385deg); }
+  from { transform: rotateX(-12deg) rotateY(calc(var(--turn, 0deg) - 25deg)); }
+  to { transform: rotateX(-12deg) rotateY(calc(var(--turn, 0deg) - 385deg)); }
 }
 .face, .base, .top {
   position: absolute; inset: 0;
@@ -120,12 +122,13 @@ a.preview:hover > span { transform: translateX(.4em); text-decoration: underline
   background: linear-gradient(115deg,#54607138,#fff9 10%,#fff2 15%,#fff8 28%,#d1dee827 29%,#ffffff55 72%,#7384964f);
   box-shadow: inset 0 0 0 1px #65768d9c, inset 0 0 0 .24cqw #fff, inset 0 0 0 .32cqw #8292a650, inset 0 0 1.6cqw #57637948;
 }
-.stage[data-paused=true] .column, .stage[data-paused=true] .face::after,
+.scene:is(:hover, :active, :focus-visible) .column,
+.scene:is(:hover, :active, :focus-visible) .face::after,
 .slide[aria-hidden=true] .column, .slide[aria-hidden=true] .face::after { animation-play-state: paused; }
 
 @media (max-aspect-ratio: 1/1) {
   .stage { width: min(94vw, 76dvh); aspect-ratio: .84; }
-  .preview { width: 88%; top: 32%; right: 8%; border-radius: 4cqw; }
+  .preview { width: 91%; top: 32%; right: 8%; border-radius: 4cqw; }
   .scene { left: 20%; top: 66%; --w: 13.5cqw; }
   .caption { left: 36%; width: 57%; top: 69%; }
   .caption h2 { font-size: 5.3cqw; }
@@ -135,12 +138,13 @@ a.preview:hover > span { transform: translateX(.4em); text-decoration: underline
 }
 @media (max-height: 490px) and (orientation: landscape) {
   .stage { width: min(90vw, 128dvh); }
-  .caption { width: 26%; left: -3%; }
+  .caption { width: 34%; left: -2%; top: 89%; }
   .caption h2 { font-size: 14px; }
-  .preview > span { bottom: -23px; }
+  .preview > span { bottom: -20px; }
   .stage nav { left: 101%; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .column, .face::after { animation-play-state: paused; }
   .slide, .stage nav button::after, a.preview > span { transition: none; }
   .slide[aria-hidden=true] { visibility: hidden; }
 }
