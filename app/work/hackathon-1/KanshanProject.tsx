@@ -5,6 +5,7 @@ import Link from "next/link";
 import { startGame } from "@/lib/kanshan/game";
 import { useRef, useEffect, useState, type ReactNode } from "react";
 import { useLang } from "@/lib/i18n";
+import { proposal, type Slide } from "./proposal";
 import s from "./project.module.css";
 
 const game = "https://www.kanshanyouwantang.fun/";
@@ -29,12 +30,12 @@ function Chapter({ id, label, children, blue = false }: {
     <section id={`chapter-${id}`} className={`${s.page} ${blue ? s.blue : ""}`} aria-label={label}>
       <header className={s.rule}>
         <span>{label}</span>
-        <span>0{id} &nbsp; / &nbsp; 05</span>
+        <span>{String(id).padStart(2, "0")} &nbsp; / &nbsp; {String(proposal[lang].length).padStart(2, "0")}</span>
       </header>
       <div className={s.content}>{children}</div>
       <footer className={s.foot}>
         <a href="#play">{zh ? "回到试玩" : "Back to game"}</a>
-        {id < 5 ? (
+        {id < proposal[lang].length ? (
           <a href={`#chapter-${id + 1}`} aria-label={zh ? "下一页" : "Next page"} className={s.down} />
         ) : <Link href="/">{zh ? "回到桌面" : "Back to desk"}</Link>}
       </footer>
@@ -42,33 +43,16 @@ function Chapter({ id, label, children, blue = false }: {
   );
 }
 
-function QuestionExamples() {
-  const { lang } = useLang();
-  const zh = lang === "zh";
-  const [step, setStep] = useState(0);
-  // An annotated example based on K-01, separate from the live session above.
-  const examples = zh ? [
-    ["两锅汤的颜色和水质有关吗？", "是", "确认一个方向，线索板上多了「水质」。还剩五次。"],
-    ["换一种水，颜色会变吗？", "同义提问", "措辞变了，问的还是水质。保留原来的线索，不再扣一次。"],
-    ["到底是什么让汤变红了？", "需要改写", "这句话在直接索要答案。改成能判断是非的问题，再试一次。"],
-  ] : [
-    ["Does the water affect the colour?", "Yes", "Water quality becomes a clue. Five questions remain."],
-    ["Would a different water source change it?", "Repeat", "New wording, same hypothesis. The original clue stays and the counter holds."],
-    ["What exactly turned the soup red?", "Rephrase", "This asks for the solution. Try a yes-or-no question instead, at no cost."],
-  ];
+function Points({ rows }: Pick<Slide, "rows">) {
   return (
-    <div className={s.examples}>
-      <div className={s.eyebrow}>{zh ? "判题示例 · 点选问题" : "Example round · Pick a question"}</div>
-      {examples.map(([question], i) => (
-        <button key={i} aria-pressed={i === step} onClick={() => setStep(i)}>
-          <span>{String.fromCharCode(65 + i)}</span>{question}
-        </button>
+    <dl className={s.points}>
+      {rows.map(([heading, detail], i) => (
+        <div key={heading}>
+          <dt><span aria-hidden>0{i + 1}</span>{heading}</dt>
+          <dd>{detail}</dd>
+        </div>
       ))}
-      <div className={s.reply} aria-live="polite">
-        <strong>{examples[step][1]}</strong>
-        <p>{examples[step][2]}</p>
-      </div>
-    </div>
+    </dl>
   );
 }
 
@@ -115,17 +99,29 @@ function Play() {
 
   if (mode) return <div className={s.surface} lang="zh-CN" ref={surface} />;
   return (
-    <div className={s.intro} lang="zh-CN">
-      <div className={s.pitch}>
-        <p className={s.kicker}>知乎黑客松　/　2026</p>
-        <h2>看山有碗汤</h2>
-        <p className={s.tagline}>六个问题，和刘看山一起推理出真相。</p>
-        <div className={s.modes}>
-          <button onClick={() => setMode("story")}>故事推理局 <span aria-hidden>→</span></button>
-          <button onClick={() => setMode("knowledge")}>知识推理局 <span aria-hidden>→</span></button>
+    <div className={s.glassHero} lang="zh-CN">
+      <div className={s.glassCopy}>
+        <span className={s.eyebrow}>知乎 × 看山有碗汤</span>
+        <h2 className={s.heroTitle}>看山有碗汤</h2>
+        <p className={s.heroSubtitle}>和刘看山一起，把一个反常现象或一句离奇故事，问成你自己的答案。</p>
+        <div className={s.modePicks} aria-label="选择玩法方向">
+          <button className={s.modePick} type="button" onClick={() => setMode("story")}>
+            <span className={s.modeIcon} aria-hidden="true">01</span>
+            <span><strong>故事推理局</strong><small>追问被省略的情节，还原一句话背后的真相。</small></span>
+            <i aria-hidden="true">→</i>
+          </button>
+          <button className={s.modePick} type="button" onClick={() => setMode("knowledge")}>
+            <span className={s.modeIcon} aria-hidden="true">02</span>
+            <span><strong>知识推理局</strong><small>从日常现象出发，逐步拆出背后的原理。</small></span>
+            <i aria-hidden="true">→</i>
+          </button>
         </div>
       </div>
-      <Image priority unoptimized src="/kanshan/host.webp" alt="拿着放大镜的刘看山" width={748} height={1071} />
+      <div className={s.glassVisual}>
+        <span className={s.hostLabel}>AI 主持人 · 刘看山</span>
+        <div className={s.hostHalo} aria-hidden="true"></div>
+        <Image priority unoptimized width={748} height={1071} className={s.hostHeroImage} src="/kanshan/host.webp" alt="拿着放大镜的刘看山" />
+      </div>
     </div>
   );
 }
@@ -133,15 +129,7 @@ function Play() {
 export default function KanshanProject() {
   const { lang, toggle } = useLang();
   const zh = lang === "zh";
-  const rules = zh ? [
-    ["听懂问法", "DeepSeek 对照题目资料理解口语、否定句和同义表达。对有效问题，主持人只答「是」「否」「部分正确」或「不相关」。"],
-    ["守住谜底", "如果猜想只对了一半，线索卡不会偷偷标出猜中的那一半。资料不足时，主持人会说明无法判断。"],
-    ["记好每一问", "程序校验回复、计算次数，合并指向同一概念的线索。有效但不相关的问题算一次，重复或无法判断的问题不扣次数。"],
-  ] : [
-    ["Interpret the question", "DeepSeek checks the phrasing against the case notes, including negatives and paraphrases. The host replies yes, no, partly right or unrelated."],
-    ["Protect the solution", "When a guess is partly right, the clue card must not reveal which part. If the case notes are insufficient, the host says so."],
-    ["Keep a fair count", "Code validates the reply, counts turns and merges related clues. An unrelated question costs a turn. A duplicate or an inconclusive reply does not."],
-  ];
+  const slides = proposal[lang];
 
   return (
     <main className={s.project} data-lenis-prevent tabIndex={0}>
@@ -156,75 +144,42 @@ export default function KanshanProject() {
         <a href="#chapter-1" aria-label={zh ? "往下读项目故事" : "Read the case study"} className={s.down} />
       </section>
 
-      <Chapter id={1} label={zh ? "看山有碗汤　/　起点" : "看山有碗汤　/　The idea"}>
-        <div className={s.spread}>
-          <div className={s.copy}>
-            <h2>{zh ? <>如果先把答案<span>藏起来呢？</span></> : "What if we hid the answer?"}</h2>
-            <p>{zh ? "我一下午都在开视频会议，门卫却说看见我下楼拿了快递。监控里，那人甚至穿着和我一样的绿恐龙睡衣。你会先问什么？" : "I was on a video call all afternoon, yet the guard saw me collect a parcel downstairs. Even the green dinosaur pyjamas on camera matched mine. What would you ask first?"}</p>
-            <p>{zh ? "在知乎上，读者往往一滑就能看到解释。我们想把得出解释的过程留给读者，于是借用了海龟汤的玩法。AI 主持人刘看山掌握谜底，一个人也能随时开局。" : "A scroll through Zhihu can take you straight to an explanation. We wanted readers to build one themselves. We borrowed the format of a lateral thinking puzzle and gave the solution to an AI host, Liu Kanshan, so one person can play alone."}</p>
+      {slides.map((slide, i) => (
+        <Chapter key={i} id={i + 1} label={slide.label} blue={i === 1 || i === 4 || i === 7}>
+          <div className={`${s.spread} ${i === 2 || i === 3 ? s.wide : ""}`}>
+            <div className={s.copy}>
+              <h2>{slide.title}</h2>
+              <p>{slide.intro}</p>
+              <p>{slide.context}</p>
+              {i === 5 && <Points rows={slide.rows} />}
+              {i === 7 && <div className={s.stats}>{zh ? "5 道故事题　/　4 道知识题　/　13 项测试通过" : "5 stories　/　4 knowledge puzzles　/　13 tests passed"}</div>}
+              {i === slides.length - 1 && (
+                <div className={s.sources}>
+                  <External href={entry}>{zh ? "知乎参赛提案原文" : "Original proposal"}</External>
+                  <External href={repo}>GitHub</External>
+                  <External href={awards}>{zh ? "获奖报道" : "Award coverage"}</External>
+                </div>
+              )}
+            </div>
+            {i === 2 ? (
+              <div className={s.cases}>
+                {slide.rows.map(([heading, detail], index) => (
+                  <figure key={heading}>
+                    <Image src={index === 0 ? "/kanshan/parcel.png" : "/kanshan/mung-soup.png"} alt={heading} width={1920} height={1080} sizes="(max-width: 760px) 86vw, 40vw" />
+                    <figcaption><strong>{heading}</strong><p>{detail}</p></figcaption>
+                  </figure>
+                ))}
+              </div>
+            ) : i === 5 ? <Profiles /> : (
+              <div className={s.details}>
+                {i === 0 && <Image className={s.soup} src="/kanshan/mung-soup.png" alt={zh ? "变色的绿豆汤" : "Two colours of mung bean soup"} width={1920} height={1080} sizes="(max-width: 760px) 86vw, 32vw" />}
+                {i === 4 && <Image className={s.perch} src="/kanshan/liu-kanshan-card-perch.webp" alt="" width={110} height={94} />}
+                <Points rows={slide.rows} />
+              </div>
+            )}
           </div>
-          <figure className={s.scene}>
-            <Image src="/kanshan/parcel.png" alt={zh ? "快递谜题六格漫画" : "Six panels from the missing parcel mystery"} width={1920} height={1080} sizes="(max-width: 760px) 92vw, 49vw" />
-            <figcaption>{zh ? "故事示例　/　自己取走自己的快递" : "Story puzzle　/　The parcel I picked up myself"}</figcaption>
-          </figure>
-        </div>
-      </Chapter>
-
-      <Chapter id={2} label={zh ? "玩法　/　六次提问" : "How to play　/　Six questions"} blue>
-        <div className={s.spread}>
-          <div className={s.copy}>
-            <h2>{zh ? "六次机会，怎么问？" : "Six questions. What counts?"}</h2>
-            <p>{zh ? "故事题要猜人的动机，知识题要找现象背后的条件。比如，同样是绿豆，为什么一锅汤偏红，另一锅却是绿的？" : "Story puzzles ask about motives. Knowledge puzzles ask what changed. How can the same mung beans make one soup green and another red?"}</p>
-            <p>{zh ? "每局最多问六个有效的是非问题。可以打字，也可以先用语音转成文字，改好再发。每次回答都给下一次提问一个方向。" : "You get six valid yes-or-no questions. Type one or edit a voice transcription before sending. Each reply helps you decide where to look next."}</p>
-            <Image className={s.soup} src="/kanshan/mung-soup.png" alt={zh ? "变色的绿豆汤" : "The two colours of mung bean soup"} width={1920} height={1080} sizes="(max-width: 760px) 66vw, 30vw" />
-          </div>
-          <QuestionExamples />
-        </div>
-      </Chapter>
-
-      <Chapter id={3} label={zh ? "实现　/　AI 主持与线索板" : "Development　/　The host and the clue board"}>
-        <div className={s.spread}>
-          <div className={s.copy}>
-            <h2>{zh ? <>懂你的意思，<span>也守得住秘密。</span></> : "A host who knows when to stop."}</h2>
-            <p>{zh ? "真人主持人听得懂换一种问法，也知道什么时候该打住。我们让模型判断语义，把每局都必须一致的规则交给程序。" : "A human host can recognise a rephrased question and knows what to keep secret. We let the model interpret language and put consistent rules in code."}</p>
-            <p>{zh ? "确认过的概念会留在线索板上。玩家能拖动卡片、回看关联的问题，再用自己的话把线索串起来。" : "Confirmed ideas stay on a clue board. Players can move the cards, revisit the questions behind them and connect the evidence in their own words."}</p>
-          </div>
-          <div className={s.rules}>
-            <Image src="/kanshan/liu-kanshan-card-perch.webp" alt="" width={110} height={94} />
-            {rules.map(([title, body], i) => (
-              <div key={i}><span>0{i + 1}</span><div><h3>{title}</h3><p>{body}</p></div></div>
-            ))}
-          </div>
-        </div>
-      </Chapter>
-
-      <Chapter id={4} label={zh ? "复盘　/　LiuBTI 推理图鉴" : "Recap　/　LiuBTI"}>
-        <div className={s.spread}>
-          <div className={s.copy}>
-            <h2>{zh ? <>猜对了。<span>你是怎么猜的？</span></> : "How did you get there?"}</h2>
-            <p>{zh ? "提交自己的解释，或直接揭晓汤底。评分看答案能否讲清关键事实，简短但准确的解释也能得分。" : "Submit an explanation or reveal the solution. A short answer can score well if it accounts for the key facts."}</p>
-            <p>{zh ? "LiuBTI 回看这局的问法。你从细节还是全局入手？喜欢广探还是深挖，求证还是排除？会保留几种可能，还是尽早定案？" : "LiuBTI looks at the questions you asked. Details or the big picture? Explore or dig deeper? Confirm or rule out? Keep options open or commit?"}</p>
-            <p>{zh ? "每个维度至少需要两条问答作为依据。线索不够就留白，结果只描述这一局的习惯。" : "Each dimension needs at least two exchanges as evidence. We leave gaps when we are unsure. The report describes this round only."}</p>
-          </div>
-          <Profiles />
-        </div>
-      </Chapter>
-
-      <Chapter id={5} label={zh ? "2026 知乎黑客松　/　成果与下一步" : "Zhihu Hackathon 2026　/　Results and next steps"} blue>
-        <div className={s.finale}>
-          <div className={s.eyebrow}>{zh ? "刘看山跑死马　·　五人团队　·　跨次元游乐场" : "Team 刘看山跑死马　·　Five members　·　Cross-dimensional Playground"}</div>
-          <h2>{zh ? <>二等奖<br />最佳游戏创意奖</> : <>Second Prize<br />Best Game Creativity Award</>}</h2>
-          <div className={s.summary}>
-            <p>{zh ? "比赛版本有五道人物故事题和四道知识题。团队通过了 13 项本地自动化测试，验证了计次、重复提问和异常处理等规则。" : "We built five story puzzles and four knowledge puzzles. The team passed 13 local automated tests and checked how the game counted turns and handled repeated or inconclusive questions."}</p>
-            <p>{zh ? "下一步，我们想用人工标注的问法检查误判和误扣次数，再邀请新玩家试玩。揭晓之后，他们能不能脱离原文，讲清楚那锅汤为什么变色？" : "Next, we want to compare the host’s decisions with human judgements and watch first-time players. After the reveal, can they explain the soup’s colour without looking back at the answer?"}</p>
-          </div>
-          <div className={s.sources}>
-            <External href={entry}>{zh ? "知乎参赛页与产品文档" : "Project brief on Zhihu"}</External>
-            <External href={repo}>GitHub</External>
-            <External href={awards}>{zh ? "获奖报道" : "Award coverage"}</External>
-          </div>
-        </div>
-      </Chapter>
+        </Chapter>
+      ))}
     </main>
   );
 }
