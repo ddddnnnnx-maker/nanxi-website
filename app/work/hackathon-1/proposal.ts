@@ -1,10 +1,11 @@
-// Adapted from the six sections of the team’s Zhihu Hackathon submission.
+// The competition proposal is supplemented by the team’s post-event update on slide 8.
 export type Slide = {
   label: string;
   title: string;
   intro: string;
-  context: string;
+  context?: string;
   rows: [string, string][];
+  followUp?: { title: string; intro: string; rows: [string, string][] };
 };
 
 const zh: Slide[] = [
@@ -86,15 +87,23 @@ const zh: Slide[] = [
     ],
   },
   {
-    label: "完成度　/　比赛提交时的技术验证",
-    title: "比赛时做到了哪一步？",
-    intro: "团队完成了可运行的网页 Demo，包含五道人物故事题和四道知识题。下列结果来自比赛提交时的记录。",
-    context: "技术流程已跑通。真实模型面对不同题目和问法时的语义稳定性，仍需系统评估。",
+    label: "项目进展　/　从比赛原型到产品研发",
+    title: "可试玩的推理游戏",
+    intro: "我们完成了一个网页 Demo，用五道人物故事题和四道知识题，验证刘看山能否独立主持一局海龟汤。",
     rows: [
-      ["交互与异常处理", "桌面和移动端支持文字输入、语音转写和编辑。切题时隔离旧请求。发生输入错误或模型异常时，界面应明确提示并尽量保留输入。"],
-      ["服务端与题目资料", "服务端保管 API 密钥。公开题目目录只提供题面，汤底和评分资料留在服务端。"],
-      ["已验证的范围", "13 项本地自动化测试通过。团队也用 DeepSeek 实测了正常判题、重复提问和信息不足时的计次。尚未覆盖所有题目和问法。"],
+      ["跑通一局推理", "玩家用文字或语音提问，最多六次。刘看山根据题目资料作答，线索板合并已确认的信息。"],
+      ["给出推理反馈", "揭晓后，系统按关键事实评估玩家的解释。证据充足时，LiuBTI 还会回顾这一局的提问方式。"],
+      ["验证判题规则", "13 项本地自动化测试通过。我们也用 DeepSeek 实测了正常判题、重复提问和信息不足时的计次。"],
     ],
+    followUp: {
+      title: "面向知乎的主持人 Agent",
+      intro: "赛后，知乎产业团队主动联系了我们，这项功能随后进入产品研发。我们负责开发主持人 Agent，把选文、出题和答问的要求写成可检验的规则。",
+      rows: [
+        ["选文　哪些文章适合改编？", "我们为 Agent 制定选文标准，检查文章里有没有值得追问的疑点，原文是否提供了足以解释疑点的事实。"],
+        ["出题　生成的段落能当汤面吗？", "我们检查生成的段落能否让玩家找到提问的切入点，是否保留了推理所需的信息，又没有提前泄露汤底。"],
+        ["答问　什么时候答「否」？", "题目事实与猜想矛盾时答「否」，问题与谜底无关时答「不相关」。我们引入 JEV 评判模型复核回答，据此调整判断规则、重构主持流程。"],
+      ],
+    },
   },
   {
     label: "实施计划　/　参赛提案原定顺序",
@@ -189,15 +198,23 @@ const en: Slide[] = [
     ],
   },
   {
-    label: "Implementation　/　At submission",
-    title: "What did we build and test?",
-    intro: "Our working web demo included five story puzzles and four knowledge puzzles. These figures describe the project at submission.",
-    context: "The technical flow worked. The consistency of real model decisions across different questions and puzzles still needs systematic evaluation.",
+    label: "Project progress　/　From prototype to product development",
+    title: "A playable puzzle game",
+    intro: "We built a web demo with five story puzzles and four knowledge puzzles to test whether Liu Kanshan could host a full round independently.",
     rows: [
-      ["Input and recovery", "Desktop and mobile support text and editable voice transcripts. Switching puzzles isolates requests. Error feedback should preserve the player’s input whenever possible."],
-      ["Server-side boundaries", "The server holds API keys, solutions and scoring criteria. Only public prompts appear in the puzzle catalogue."],
-      ["Test coverage", "13 local automated tests passed. Live DeepSeek checks covered normal rulings, repeated questions and inconclusive turns. Coverage was partial."],
+      ["A complete round", "Players ask up to six questions by text or voice. The host consults the case notes and the board merges confirmed clues."],
+      ["Feedback on reasoning", "The score reflects which facts the player explained. With enough evidence, LiuBTI also reviews their questioning style."],
+      ["Testing the rules", "13 local automated tests passed. We also tested DeepSeek on standard rulings, repeated questions and inconclusive turns."],
     ],
+    followUp: {
+      title: "A host agent for Zhihu",
+      intro: "Zhihu’s industry team contacted us after the hackathon. The feature entered product development, and we took on the host agent, defining how it should select articles, write puzzles and answer questions.",
+      rows: [
+        ["Which articles work as puzzles?", "We defined criteria for finding a mystery worth investigating and checking that the article contains enough facts to explain it."],
+        ["Does the prompt work?", "We review generated passages for a clear starting point and enough clues to reason from, without giving away the solution."],
+        ["When should the host say no?", "A guess that contradicts the facts gets “no”. A question unrelated to the solution gets “irrelevant”. We added JEV, a dedicated evaluation model, to review replies and guide changes to the rules and hosting workflow."],
+      ],
+    },
   },
   {
     label: "Implementation plan　/　Original proposal",

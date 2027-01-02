@@ -144,42 +144,61 @@ export default function KanshanProject() {
         <a href="#chapter-1" aria-label={zh ? "往下读项目故事" : "Read the case study"} className={s.down} />
       </section>
 
-      {slides.map((slide, i) => (
-        <Chapter key={i} id={i + 1} label={slide.label} blue={i === 1 || i === 4 || i === 7}>
-          <div className={`${s.spread} ${i === 2 || i === 3 ? s.wide : ""}`}>
-            <div className={s.copy}>
-              <h2>{slide.title}</h2>
-              <p>{slide.intro}</p>
-              <p>{slide.context}</p>
-              {i === 5 && <Points rows={slide.rows} />}
-              {i === 7 && <div className={s.stats}>{zh ? "5 道故事题　/　4 道知识题　/　13 项测试通过" : "5 stories　/　4 knowledge puzzles　/　13 tests passed"}</div>}
-              {i === slides.length - 1 && (
-                <div className={s.sources}>
-                  <External href={entry}>{zh ? "知乎参赛提案原文" : "Original proposal"}</External>
-                  <External href={repo}>GitHub</External>
-                  <External href={awards}>{zh ? "获奖报道" : "Award coverage"}</External>
+      {slides.map((slide, i) => {
+        if (slide.followUp) {
+          return (
+            <Chapter key={i} id={i + 1} label={slide.label} blue>
+              <div className={s.progress}>
+                {[slide, slide.followUp].map((phase, index) => (
+                  <section key={phase.title}>
+                    <div className={s.phase}>
+                      {index === 0 ? (zh ? "比赛期间" : "During the hackathon") : (zh ? "比赛之后" : "After the hackathon")}
+                    </div>
+                    <h2>{phase.title}</h2>
+                    <p>{phase.intro}</p>
+                    <Points rows={phase.rows} />
+                  </section>
+                ))}
+              </div>
+            </Chapter>
+          );
+        }
+        return (
+          <Chapter key={i} id={i + 1} label={slide.label} blue={i === 1 || i === 4}>
+            <div className={`${s.spread} ${i === 2 || i === 3 ? s.wide : ""}`}>
+              <div className={s.copy}>
+                <h2>{slide.title}</h2>
+                <p>{slide.intro}</p>
+                <p>{slide.context}</p>
+                {i === 5 && <Points rows={slide.rows} />}
+                {i === slides.length - 1 && (
+                  <div className={s.sources}>
+                    <External href={entry}>{zh ? "知乎参赛提案原文" : "Original proposal"}</External>
+                    <External href={repo}>GitHub</External>
+                    <External href={awards}>{zh ? "获奖报道" : "Award coverage"}</External>
+                  </div>
+                )}
+              </div>
+              {i === 2 ? (
+                <div className={s.cases}>
+                  {slide.rows.map(([heading, detail], index) => (
+                    <figure key={heading}>
+                      <Image src={index === 0 ? "/kanshan/parcel.png" : "/kanshan/mung-soup.png"} alt={heading} width={1920} height={1080} sizes="(max-width: 760px) 86vw, 40vw" />
+                      <figcaption><strong>{heading}</strong><p>{detail}</p></figcaption>
+                    </figure>
+                  ))}
+                </div>
+              ) : i === 5 ? <Profiles /> : (
+                <div className={s.details}>
+                  {i === 0 && <Image className={s.soup} src="/kanshan/mung-soup.png" alt={zh ? "变色的绿豆汤" : "Two colours of mung bean soup"} width={1920} height={1080} sizes="(max-width: 760px) 86vw, 32vw" />}
+                  {i === 4 && <Image className={s.perch} src="/kanshan/liu-kanshan-card-perch.webp" alt="" width={110} height={94} />}
+                  <Points rows={slide.rows} />
                 </div>
               )}
             </div>
-            {i === 2 ? (
-              <div className={s.cases}>
-                {slide.rows.map(([heading, detail], index) => (
-                  <figure key={heading}>
-                    <Image src={index === 0 ? "/kanshan/parcel.png" : "/kanshan/mung-soup.png"} alt={heading} width={1920} height={1080} sizes="(max-width: 760px) 86vw, 40vw" />
-                    <figcaption><strong>{heading}</strong><p>{detail}</p></figcaption>
-                  </figure>
-                ))}
-              </div>
-            ) : i === 5 ? <Profiles /> : (
-              <div className={s.details}>
-                {i === 0 && <Image className={s.soup} src="/kanshan/mung-soup.png" alt={zh ? "变色的绿豆汤" : "Two colours of mung bean soup"} width={1920} height={1080} sizes="(max-width: 760px) 86vw, 32vw" />}
-                {i === 4 && <Image className={s.perch} src="/kanshan/liu-kanshan-card-perch.webp" alt="" width={110} height={94} />}
-                <Points rows={slide.rows} />
-              </div>
-            )}
-          </div>
-        </Chapter>
-      ))}
+          </Chapter>
+        );
+      })}
     </main>
   );
 }
