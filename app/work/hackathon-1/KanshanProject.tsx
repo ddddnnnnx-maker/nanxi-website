@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { startGame } from "@/lib/kanshan/game";
+import { useRef, useEffect, useState, type ReactNode } from "react";
 import { useLang } from "@/lib/i18n";
 import s from "./project.module.css";
 
@@ -98,6 +99,37 @@ function Profiles() {
   );
 }
 
+function Play() {
+  const [mode, setMode] = useState<"story" | "knowledge" | null>(null);
+  const surface = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!mode || !surface.current) return;
+    const container = document.createElement("div");
+    surface.current.appendChild(container);
+    const stop = startGame(container, mode, () => {
+      setMode(null);
+      document.getElementById("play")?.scrollIntoView({ behavior: "instant" });
+    });
+    return () => { stop(); container.remove(); };
+  }, [mode]);
+
+  if (mode) return <div className={s.surface} lang="zh-CN" ref={surface} />;
+  return (
+    <div className={s.intro} lang="zh-CN">
+      <div className={s.pitch}>
+        <p className={s.kicker}>知乎黑客松　/　2026</p>
+        <h2>看山有碗汤</h2>
+        <p className={s.tagline}>六个问题，和刘看山一起推理出真相。</p>
+        <div className={s.modes}>
+          <button onClick={() => setMode("story")}>故事推理局 <span aria-hidden>→</span></button>
+          <button onClick={() => setMode("knowledge")}>知识推理局 <span aria-hidden>→</span></button>
+        </div>
+      </div>
+      <Image priority unoptimized src="/kanshan/host.webp" alt="拿着放大镜的刘看山" width={748} height={1071} />
+    </div>
+  );
+}
+
 export default function KanshanProject() {
   const { lang, toggle } = useLang();
   const zh = lang === "zh";
@@ -118,18 +150,10 @@ export default function KanshanProject() {
         <nav className={s.tools}>
           <Link href="/"><span className={s.back} aria-hidden />{zh ? "回到桌面" : "Desk"}</Link>
           <button onClick={toggle} aria-label={zh ? "切换到英文" : "Switch to Chinese"}>{zh ? "EN" : "中文"}</button>
-          <External href={game}>{zh ? "独立窗口试玩" : "Open game"}</External>
+          <External href={game}>{zh ? "游戏原站" : "Original game"}</External>
         </nav>
-        {/* Keyboard users can skip the embedded game before entering its tab order. */}
+        <Play />
         <a href="#chapter-1" aria-label={zh ? "往下读项目故事" : "Read the case study"} className={s.down} />
-        <div className={s.frame}>
-          <iframe
-            src={game}
-            title={zh ? "看山有碗汤 · 可选择以游客身份开始" : "看山有碗汤 · Play in Chinese as a guest"}
-            referrerPolicy="strict-origin-when-cross-origin"
-            allow="fullscreen; microphone https://www.kanshanyouwantang.fun"
-          />
-        </div>
       </section>
 
       <Chapter id={1} label={zh ? "看山有碗汤　/　起点" : "看山有碗汤　/　The idea"}>
